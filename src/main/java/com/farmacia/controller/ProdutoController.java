@@ -10,13 +10,16 @@ import com.farmacia.model.Produto;
 import com.farmacia.repository.ProdutoRepository;
 
 import jakarta.validation.Valid;
+import com.farmacia.repository.CategoriaRepository;
 
 @RestController
 @RequestMapping("/produtos")
 public class ProdutoController {
 
-    @Autowired
-    private ProdutoRepository repository;
+	@Autowired
+	private CategoriaRepository categoriaRepository;
+	@Autowired
+	private ProdutoRepository repository;
 
     @GetMapping
     public ResponseEntity<List<Produto>> getAll() {
@@ -38,13 +41,28 @@ public class ProdutoController {
 
     @PostMapping
     public ResponseEntity<Produto> post(@Valid @RequestBody Produto produto) {
-        return ResponseEntity.status(201)
-                .body(repository.save(produto));
+
+        if (categoriaRepository.existsById(produto.getCategoria().getId())) {
+
+            return ResponseEntity.status(201)
+                    .body(repository.save(produto));
+        }
+
+        return ResponseEntity.notFound().build();
     }
 
     @PutMapping
     public ResponseEntity<Produto> put(@Valid @RequestBody Produto produto) {
-        return ResponseEntity.ok(repository.save(produto));
+
+        if (repository.existsById(produto.getId())) {
+
+            if (categoriaRepository.existsById(produto.getCategoria().getId())) {
+
+                return ResponseEntity.ok(repository.save(produto));
+            }
+        }
+
+        return ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/{id}")
