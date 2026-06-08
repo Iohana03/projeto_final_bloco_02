@@ -1,4 +1,4 @@
-package com.generation;
+package com.farmacia;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
